@@ -5,6 +5,7 @@ import Footer from "./components/footer.jsx";
 import FormularioAcademico from "./components/FormularioAcademico.jsx";
 import FormularioExperiencia from "./components/FormularioExperiencia.jsx";
 import VistaPrevia from "./components/VistaPrevia.jsx";
+import Login from "./components/login.jsx";
 import "./App.css";
 
 const API_URL = "http://127.0.0.1:5000/api";
@@ -31,10 +32,12 @@ async function peticion(ruta, cuerpo) {
   return datos;
 }
 
+
 function App() {
   const [paso, setPaso] = useState(1);
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState("");
+  const [logueado, setLogueado] = useState(false);
 
   const [datos, setDatos] = useState({});
   const [academico, setAcademico] = useState({});
@@ -45,9 +48,6 @@ function App() {
     setMensaje("");
 
     try {
-      // 1. Datos personales
-      // El formulario guarda la imagen en "foto", la API espera "fotografia".
-      // edad y ficha salen como texto de los inputs, la API los quiere numéricos.
       const respuestaHV = await peticion("/registrohv", {
         nombre: datos.nombre,
         edad: Number(datos.edad),
@@ -65,15 +65,15 @@ function App() {
         throw new Error("La API no devolvió el id de la hoja de vida");
       }
 
-      // Si el correo ya existe la API responde 200 y no crea nada nuevo.
-      if (respuestaHV.mensaje && respuestaHV.mensaje.includes("ya está registrado")) {
+      if (
+        respuestaHV.mensaje &&
+        respuestaHV.mensaje.includes("ya está registrado")
+      ) {
         throw new Error(
           `Ya existe una hoja de vida con el correo ${datos.correo} (id ${idHojaVida}).`
         );
       }
 
-      // 2. Estudio académico
-      // El formulario usa "graduacion", la columna se llama "anio_graduacion".
       if (academico.titulo) {
         await peticion(`/hojas-vida/${idHojaVida}/estudios`, {
           nivel: academico.nivel || "Técnico",
@@ -83,28 +83,34 @@ function App() {
         });
       }
 
-      // 3. Cursos (FormularioAcademico los guarda dentro de academico.cursos)
-      const cursos = Array.isArray(academico.cursos) ? academico.cursos : [];
+      const cursos = Array.isArray(academico.cursos)
+        ? academico.cursos
+        : [];
 
       for (const curso of cursos) {
-        const nombre = typeof curso === "string" ? curso.trim() : curso?.nombre;
+        const nombre =
+          typeof curso === "string" ? curso.trim() : curso?.nombre;
+
         if (nombre) {
-          await peticion(`/hojas-vida/${idHojaVida}/cursos`, { nombre });
+          await peticion(`/hojas-vida/${idHojaVida}/cursos`, {
+            nombre,
+          });
         }
       }
 
-      // 4. Experiencias y sus habilidades
       for (const exp of experiencia) {
-        const respuestaExp = await peticion(`/hojas-vida/${idHojaVida}/experiencias`, {
-          empresa: exp.empresa,
-          cargo: exp.cargo,
-          tiempo: exp.tiempo,
-          funciones: exp.funciones,
-        });
+        const respuestaExp = await peticion(
+          `/hojas-vida/${idHojaVida}/experiencias`,
+          {
+            empresa: exp.empresa,
+            cargo: exp.cargo,
+            tiempo: exp.tiempo,
+            funciones: exp.funciones,
+          }
+        );
 
         const idExperiencia = respuestaExp.id;
 
-        // Las habilidades llegan como texto separado por comas.
         const listaHabilidades =
           typeof exp.habilidades === "string"
             ? exp.habilidades.split(",").map((h) => h.trim())
@@ -113,16 +119,22 @@ function App() {
             : [];
 
         for (const habilidad of listaHabilidades) {
-          const nombre = typeof habilidad === "string" ? habilidad : habilidad?.nombre;
+          const nombre =
+            typeof habilidad === "string"
+              ? habilidad
+              : habilidad?.nombre;
+
           if (nombre && idExperiencia) {
-            await peticion(`/experiencias/${idExperiencia}/habilidades`, { nombre });
+            await peticion(
+              `/experiencias/${idExperiencia}/habilidades`,
+              { nombre }
+            );
           }
         }
       }
 
       alert(`Hoja de vida guardada con éxito (id ${idHojaVida})`);
 
-      // Reiniciar el formulario
       setDatos({});
       setAcademico({});
       setExperiencia([]);
@@ -135,6 +147,11 @@ function App() {
       setCargando(false);
     }
   };
+
+  // MOSTRAR LOGIN ANTES DE LOS FORMULARIOS
+  if (!logueado) {
+    return <Login onLogin={() => setLogueado(true)} />;
+  }
 
   return (
     <div className="contenedor">
@@ -176,16 +193,22 @@ function App() {
           />
 
           {mensaje && (
-            <p style={{ color: "crimson", textAlign: "center" }}>{mensaje}</p>
+            <p style={{ color: "crimson", textAlign: "center" }}>
+              {mensaje}
+            </p>
           )}
 
           <div
             className="acciones-finales"
             style={{ marginTop: "20px", textAlign: "center" }}
           >
-            <button onClick={() => setPaso(3)} disabled={cargando}>
+            <button
+              onClick={() => setPaso(3)}
+              disabled={cargando}
+            >
               Anterior
             </button>
+
             <button
               onClick={guardarHojaDeVida}
               disabled={cargando}
@@ -201,5 +224,6 @@ function App() {
     </div>
   );
 }
+
 
 export default App;

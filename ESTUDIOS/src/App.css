@@ -343,3 +343,87 @@ p {
 .hv-cursos li {
   margin-bottom: 4px;
 }
+/*=========login css========*/
+.login-container {
+  width: 380px;
+  max-width: 90%;
+  margin: 100px auto;
+  padding: 35px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.login-container h2 {
+  color: #1D3557;
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-size: 28px;
+  margin-bottom: 30px;
+}
+
+.login-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #FFFFFF;
+}
+
+.login-container label {
+  color: #0B2545;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: left;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-container input {
+  width: 100%;
+  height: 45px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background-color: #F8F9FA;
+  color: #0B2545;
+  font-size: 15px;
+  outline: none;
+  transition: .3s;
+}
+
+.login-container input:focus {
+  border: 2px solid #3A86FF;
+  box-shadow: 0 0 6px rgba(58, 134, 255, .3);
+}
+
+.login-container input::placeholder {
+  color: #5C677D;
+  font-family: Georgia, 'Times New Roman', Times, serif;
+}
+
+.login-container button[type="submit"] {
+  width: 100%;
+  height: 45px;
+  margin: 20px 0 0;
+  background: linear-gradient(90deg, #0056D6, #3A86FF);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.login-container button[type="submit"]:hover {
+  background: linear-gradient(90deg, #06D6A0, #3A86FF);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, .2);
+}
+
+.login-container button[type="submit"]:disabled {
+  background: #9CA3AF;
+  cursor: not-allowed;
+  transform: none;
+}
