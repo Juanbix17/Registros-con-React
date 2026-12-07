@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import Header from "./components/Header.jsx";
 import FormularioDatos from "./components/FormularioDatos.jsx";
@@ -6,19 +7,27 @@ import FormularioAcademico from "./components/FormularioAcademico.jsx";
 import FormularioExperiencia from "./components/FormularioExperiencia.jsx";
 import VistaPrevia from "./components/VistaPrevia.jsx";
 import Login from "./components/login.jsx";
+import RegistrarUsuario from "./components/RegistrarUsuario.jsx";
 import "./App.css";
 
 const API_URL = "http://127.0.0.1:5000/api";
 
-// Envía una petición a la API y devuelve el JSON. Lanza error si algo falla.
+// Envía una petición a la API y devuelve el JSON.
 async function peticion(ruta, cuerpo) {
+
+  const token = localStorage.getItem("token");
+
   const respuesta = await fetch(`${API_URL}${ruta}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
     body: JSON.stringify(cuerpo),
   });
 
   let datos = {};
+
   try {
     datos = await respuesta.json();
   } catch {
@@ -26,18 +35,20 @@ async function peticion(ruta, cuerpo) {
   }
 
   if (!respuesta.ok) {
-    throw new Error(datos.mensaje || `Error ${respuesta.status} en ${ruta}`);
+    throw new Error(datos.mensaje || datos.error || `Error ${respuesta.status} en ${ruta}`);
   }
 
   return datos;
 }
-
 
 function App() {
   const [paso, setPaso] = useState(1);
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [logueado, setLogueado] = useState(false);
+
+  // Estado para mostrar el formulario de registro
+  const [mostrarRegistro, setMostrarRegistro] = useState(false);
 
   const [datos, setDatos] = useState({});
   const [academico, setAcademico] = useState({});
@@ -48,6 +59,7 @@ function App() {
     setMensaje("");
 
     try {
+
       const respuestaHV = await peticion("/registrohv", {
         nombre: datos.nombre,
         edad: Number(datos.edad),
@@ -59,11 +71,7 @@ function App() {
         jornada: datos.jornada || "Mañana",
       });
 
-      const idHojaVida = respuestaHV.id;
-
-      if (!idHojaVida) {
-        throw new Error("La API no devolvió el id de la hoja de vida");
-      }
+      const idHojaVida = respuestaHV.id_hojadvida;
 
       if (
         respuestaHV.mensaje &&
@@ -72,6 +80,10 @@ function App() {
         throw new Error(
           `Ya existe una hoja de vida con el correo ${datos.correo} (id ${idHojaVida}).`
         );
+      }
+
+      if (!idHojaVida) {
+        throw new Error("La API no devolvió el id de la hoja de vida");
       }
 
       if (academico.titulo) {
@@ -139,18 +151,34 @@ function App() {
       setAcademico({});
       setExperiencia([]);
       setPaso(1);
+
     } catch (error) {
       console.error(error);
       setMensaje(error.message);
       alert(error.message || "Ocurrió un error al guardar la hoja de vida");
+
     } finally {
       setCargando(false);
     }
   };
 
+  // MOSTRAR REGISTRO
+  if (mostrarRegistro) {
+    return (
+      <RegistrarUsuario
+        onVolver={() => setMostrarRegistro(false)}
+      />
+    );
+  }
+
   // MOSTRAR LOGIN ANTES DE LOS FORMULARIOS
   if (!logueado) {
-    return <Login onLogin={() => setLogueado(true)} />;
+    return (
+      <Login
+        onLogin={() => setLogueado(true)}
+        onRegistro={() => setMostrarRegistro(true)}
+      />
+    );
   }
 
   return (
@@ -224,6 +252,5 @@ function App() {
     </div>
   );
 }
-
 
 export default App;
