@@ -121,7 +121,7 @@ function App() {
           }
         );
 
-        const idExperiencia = respuestaExp.id;
+        const idExperiencia = respuestaExp.id_exp;
 
         const listaHabilidades =
           typeof exp.habilidades === "string"
